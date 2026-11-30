@@ -6,5 +6,5 @@
 #include <stdbool.h>
 
 int parse_group(char *text, Group *g);
-int64_t parse_args(int argc, char **argv, char** patterns, int64_t* endseed, int64_t* maxhits);
+int64_t parse_args(int argc, char **argv, char** patterns, int64_t* endseed, int64_t* maxhits, enum BiomeID* biome);
 #endif //SEEDSEARCH_PARSEARGS_H

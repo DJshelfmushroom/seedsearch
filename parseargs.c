@@ -52,6 +52,7 @@ static void usage(FILE* out, const char* prog) {
                  "  -s, --seed=SEED    first seed to check (default: random)\n"
                  "  -e, --end=SEED     last seed to check, included (default: run until Ctrl-C)\n"
                  "  -m, --max-hits=N   stop after N hits (default: unlimited)\n"
+                 "  -b, --biome=NAME   only accept seeds whose spawn is in this overworld biome\n"
                  "  -h, --help         show this help\n\n"
                  "A filter is a list of structure names joined with + signs, each with an optional :distance to check from spawn (default 96, max 2048).\n"
                  "For example, ruined_portal+fortress:128\n\n"
@@ -71,7 +72,7 @@ static void list(FILE* out) {
     }
 }
 
-int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, int64_t* maxhits) {
+int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, int64_t* maxhits, enum BiomeID* biome) {
     int opt;
     static struct option longopts[] = {
         {"help", no_argument, 0, 'h'},
@@ -79,6 +80,7 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
         {"seed", required_argument, 0, 's'},
         {"end", required_argument, 0, 'e'},
         {"max-hits", required_argument, 0, 'm'},
+        {"biome", required_argument, 0, 'b'},
         {"json", no_argument, 0, 'j'}, //TODO implement JSON
         {"out", required_argument, 0, 'o'}, //TODO implement outfile
         {0,0,0,0}
@@ -86,7 +88,7 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
     uint64_t rng;
     setSeed(&rng, time(NULL));
     int64_t seed = (int64_t) nextLong(&rng);
-    while ((opt = getopt_long(argc, argv, "s:e:m:jo:hl", longopts, NULL)) != -1) {
+    while ((opt = getopt_long(argc, argv, "s:e:m:b:jo:hl", longopts, NULL)) != -1) {
         switch (opt) {
             case 's':
                 if (!parse_i64(optarg, &seed)) {
@@ -113,6 +115,17 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
             case 'l':
                 list(stdout);
                 exit(0);
+                break;
+            case 'b':
+                if (!biomeExists(MC,str2biome(optarg))) {
+                    fprintf(stderr, "invalid biome value: %s\n", optarg);
+                    exit(1);
+                } else if (getDimension(str2biome(optarg)) != DIM_OVERWORLD) {
+                    fprintf(stderr, "not an overworld biome: %s (spawn is always in the overworld)\n", optarg);
+                    exit(1);
+                } else {
+                    *biome = str2biome(optarg);
+                }
                 break;
             case 'j':
                 fprintf(stderr, "this'll output JSON at some point.\n");

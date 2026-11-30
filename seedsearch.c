@@ -152,6 +152,9 @@ void *checkSeeds(void *arg) {
 
             // 4. check against actual spawn
             Pos spawn = getSpawnEstimated(params.go, spawnEst, 0);
+            if (params.biome != none) {
+                if (getBiomeAt(params.go, 1, spawn.x, 0, spawn.z) != params.biome) goto end;
+            }
             PosBox exactSpawn = { spawn.x, spawn.z, spawn.x, spawn.z };
             for (int s = 0; s < successfulCount; s++) {
                 int i = successful[s];

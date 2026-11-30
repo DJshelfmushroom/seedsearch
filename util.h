@@ -28,6 +28,7 @@ typedef struct {
     Filter filter;
     atomic_bool* stop; // atomic so the ctrl-c handler can set it (it can't lock a mutex)
     atomic_int* hits_counter;
+    enum BiomeID biome;
     pthread_mutex_t* mtx; // guards start
 } CheckSeedsParams;
 
@@ -45,8 +46,9 @@ typedef struct {
 } GroupCandidates;
 
 int str2struct(const char *name);
+enum BiomeID str2biome(const char *name);
 bool parse_i64(const char *s, int64_t *out);
-void seed_search_threaded(int nthreads, int64_t startSeed, int64_t stopSeed, int64_t maxhits, Filter filter);
+void seed_search_threaded(int nthreads, int64_t startSeed, int64_t stopSeed, int64_t maxhits, enum BiomeID biome, Filter filter);
 /**
  * checks all possible positions for a given Term within an area, with reference to previous positions for anchored terms
  * @param group the group to check

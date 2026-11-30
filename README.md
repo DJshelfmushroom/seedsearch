@@ -61,13 +61,14 @@ On Windows, build in an MSYS2 UCRT64 shell with `make CC=gcc`.
 ## Usage
 
 ```
-./seedsearch [-s seed] [-e end seed] <filter> [filter]...
+./seedsearch [-s seed] [-e end seed] [-b biome] <filter> [filter]...
 ```
 
 | Option | Meaning |
 | --- | --- |
 | `-s`, `--seed seed` | First seed to check. Without it, seedsearch starts at a random seed. |
 | `-e`, `--end seed` | Last seed to check (this seed is included). Without it, seedsearch runs until you press Ctrl-C. |
+| `-b`, `--biome name` | Only accept seeds whose spawn point is in this biome. See [Start biome](#start-biome). |
 | `-h`, `--help` | Show the help text. |
 | `-l`, `--list` | List all compatible structures. |
 
@@ -142,6 +143,18 @@ Mirrored in `./seedsearch --list`
 | `ruined_portal_nether` | Nether |
 
 Strongholds and End structures (`end_city`, `end_gateway`) are not supported.
+
+### Start biome
+
+Add `--biome name` to keep only seeds whose spawn point is in that biome. It applies to every filter, and it must come before the filters like the other options.
+
+```sh
+./seedsearch --biome plains village:64
+```
+
+Use the Minecraft 1.16 biome ID, like `plains`, `forest`, `desert`, `snowy_tundra`, or `mushroom_fields`. Spawn is always in the Overworld, so Nether and End biomes are not accepted. A name seedsearch does not know prints `invalid biome value` and exits.
+
+You still need at least one structure filter. seedsearch cannot search by biome alone.
 
 ### Filter errors
 
