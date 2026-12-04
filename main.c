@@ -4,8 +4,11 @@
 #include "util.h"
 #include <string.h>
 
+FILE* outfile;
+
 int main(int argc, char **argv) {
-    setvbuf(stdout, NULL, _IOFBF, 0);
+    outfile = stdout;
+    setvbuf(outfile, NULL, _IOFBF, 0);
     int nthreads = cpuCount();
     char* patterns[argc];
     int64_t endseed = INT64_MAX;

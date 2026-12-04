@@ -160,26 +160,26 @@ void *checkSeeds(void *arg) {
                 int i = successful[s];
                 Group group = params.filter.groups[i];
                 if (searchForStructures(&group, 0, exactSpawn, picked, &candidates[i])) { // success!
-                    flockfile(stdout); // keep other threads from writing into the middle of this line
+                    flockfile(outfile); // keep other threads from writing into the middle of this line
                     int64_t n = atomic_fetch_add_explicit(params.hits_counter, 1, memory_order_relaxed);
                     if (n < params.max_hits) { // within bounds
-                        printf("HIT %" PRId64 " spawn %d,%d ", seed, spawn.x, spawn.z);
+                        fprintf(outfile, "HIT %" PRId64 " spawn %d,%d ", seed, spawn.x, spawn.z);
                         for (int j = 0; j < group.count; j++) {
-                            printf("%s %i,%i ", struct2str(group.terms[j].type), picked[j].x, picked[j].z);
+                            fprintf(outfile, "%s %i,%i ", struct2str(group.terms[j].type), picked[j].x, picked[j].z);
                         }
-                        printf("\n");
+                        fprintf(outfile, "\n");
                         if (n + 1 == params.max_hits) atomic_store(params.stop, true); // that was the last one
                     } else { // cancel searches for edge case maxhits = 0
                         atomic_store(params.stop, true);
                     }
-                    funlockfile(stdout);
+                    funlockfile(outfile);
                     break; //TODO remove this to print all hits for a seed
                 }
             }
             end:;
             if (seed % 1000 == 0) {
-                fflush(stdout);
-                if (ferror(stdout)) atomic_store(params.stop, true); // reader went away (e.g. `| head`); SIGPIPE is ignored
+                fflush(outfile);
+                if (ferror(outfile)) atomic_store(params.stop, true); // reader went away (e.g. `| head`); SIGPIPE is ignored
             }
         }
     }
