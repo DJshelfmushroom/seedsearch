@@ -132,8 +132,10 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
                 exit(1);
                 break;
             case 'o':
-                fprintf(stderr, "this'll output to a file at some point.\n");
-                exit(1);
+                outfile = fopen(optarg, "a");
+                if (outfile == NULL) {
+                    fprintf(stderr, "invalid outfile %s\n", optarg);
+                    exit(1);
                 break;
             case '?':
                 usage(stderr, argv[0]);

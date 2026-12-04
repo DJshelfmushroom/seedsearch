@@ -68,8 +68,8 @@ void seed_search_threaded(int nthreads, int64_t startSeed, int64_t stopSeed, int
     for (int t = 0; t < nthreads; t++)
         pthread_join(threads[t], NULL);
 
-    fflush(stdout);
-    if (ferror(stdout)) fprintf(stderr, "output closed, exiting.\n");
+    fflush(outfile);
+    if (ferror(outfile)) fprintf(stderr, "output closed, exiting.\n");
 }
 
 static inline int max(int a, int b) { return a > b ? a : b; }
