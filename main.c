@@ -4,8 +4,6 @@
 #include "util.h"
 #include <string.h>
 
-FILE* outfile;
-
 int main(int argc, char **argv) {
     outfile = stdout;
     setvbuf(outfile, NULL, _IOFBF, 0);

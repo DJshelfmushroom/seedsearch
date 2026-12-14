@@ -82,7 +82,7 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
         {"max-hits", required_argument, 0, 'm'},
         {"biome", required_argument, 0, 'b'},
         {"json", no_argument, 0, 'j'}, //TODO implement JSON
-        {"out", required_argument, 0, 'o'}, //TODO implement outfile
+        {"out", required_argument, 0, 'o'},
         {0,0,0,0}
     };
     uint64_t rng;

@@ -32,6 +32,8 @@ bool parse_i64(const char *s, int64_t *out) {
     return true;
 }
 
+FILE* outfile;
+
 #define BATCH_SIZE 10000
 
 // static so the signal handler can reach it
