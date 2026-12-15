@@ -12,7 +12,8 @@ int main(int argc, char **argv) {
     int64_t endseed = INT64_MAX;
     int64_t maxhits = INT64_MAX;
     enum BiomeID biome = none;
-    int64_t seed = parse_args(argc, argv, patterns, &endseed, &maxhits, &biome);
+    bool json = false;
+    int64_t seed = parse_args(argc, argv, patterns, &endseed, &maxhits, &biome, &json);
     initConfigs(MC);
     Filter filter;
     int ngroups = 0;
@@ -40,6 +41,6 @@ int main(int argc, char **argv) {
         }
     }
     filter.count = ngroups;
-    seed_search_threaded(nthreads, seed, endseed, maxhits, biome, filter);
+    seed_search_threaded(nthreads, seed, endseed, maxhits, biome, json, filter);
     return 0;
 }

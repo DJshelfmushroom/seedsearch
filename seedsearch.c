@@ -163,11 +163,19 @@ void *checkSeeds(void *arg) {
                     flockfile(outfile); // keep other threads from writing into the middle of this line
                     int64_t n = atomic_fetch_add_explicit(params.hits_counter, 1, memory_order_relaxed);
                     if (n < params.max_hits) { // within bounds
-                        fprintf(outfile, "HIT %" PRId64 " spawn %d,%d ", seed, spawn.x, spawn.z);
-                        for (int j = 0; j < group.count; j++) {
-                            fprintf(outfile, "%s %i,%i ", struct2str(group.terms[j].type), picked[j].x, picked[j].z);
+                        if (params.json) {
+                            fprintf(outfile, "{\"seed\":%" PRId64 ",\"spawn\":{\"x\":%d,\"z\":%d},\"structures\":[", seed, spawn.x, spawn.z);
+                            for (int j = 0; j < group.count; j++)
+                                fprintf(outfile, "%s{\"type\":\"%s\",\"x\":%d,\"z\":%d}", j ? "," : "",
+                                        struct2str(group.terms[j].type), picked[j].x, picked[j].z);
+                            fprintf(outfile, "]}\n");
+                        } else {
+                            fprintf(outfile, "HIT %" PRId64 " spawn %d,%d ", seed, spawn.x, spawn.z);
+                            for (int j = 0; j < group.count; j++) {
+                                fprintf(outfile, "%s %i,%i ", struct2str(group.terms[j].type), picked[j].x, picked[j].z);
+                            }
+                            fprintf(outfile, "\n");
                         }
-                        fprintf(outfile, "\n");
                         if (n + 1 == params.max_hits) atomic_store(params.stop, true); // that was the last one
                     } else { // cancel searches for edge case maxhits = 0
                         atomic_store(params.stop, true);

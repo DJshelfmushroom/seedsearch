@@ -53,6 +53,7 @@ static void usage(FILE* out, const char* prog) {
                  "  -e, --end=SEED     last seed to check, included (default: run until Ctrl-C)\n"
                  "  -m, --max-hits=N   stop after N hits (default: unlimited)\n"
                  "  -b, --biome=NAME   only accept seeds whose spawn is in this overworld biome\n"
+                 "  -j, --json         output as json\n"
                  "  -h, --help         show this help\n\n"
                  "A filter is a list of structure names joined with + signs, each with an optional :distance to check from spawn (default 96, max 2048).\n"
                  "For example, ruined_portal+fortress:128\n\n"
@@ -72,7 +73,7 @@ static void list(FILE* out) {
     }
 }
 
-int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, int64_t* maxhits, enum BiomeID* biome) {
+int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, int64_t* maxhits, enum BiomeID* biome, bool* json) {
     int opt;
     static struct option longopts[] = {
         {"help", no_argument, 0, 'h'},
@@ -81,7 +82,7 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
         {"end", required_argument, 0, 'e'},
         {"max-hits", required_argument, 0, 'm'},
         {"biome", required_argument, 0, 'b'},
-        {"json", no_argument, 0, 'j'}, //TODO implement JSON
+        {"json", no_argument, 0, 'j'},
         {"out", required_argument, 0, 'o'},
         {0,0,0,0}
     };
@@ -128,8 +129,7 @@ int64_t parse_args(int argc, char *argv[], char* patterns[], int64_t* endseed, i
                 }
                 break;
             case 'j':
-                fprintf(stderr, "this'll output JSON at some point.\n");
-                exit(1);
+                *json = true;
                 break;
             case 'o':
                 outfile = fopen(optarg, "a");

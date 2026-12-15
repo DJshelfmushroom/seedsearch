@@ -41,7 +41,7 @@ static atomic_bool stop = false;
 static atomic_int hits = 0;
 static void onInterrupt(int sig) { (void)sig; atomic_store(&stop, true); }
 
-void seed_search_threaded(int nthreads, int64_t startSeed, int64_t stopSeed, int64_t maxhits, enum BiomeID biome, Filter filter) {
+void seed_search_threaded(int nthreads, int64_t startSeed, int64_t stopSeed, int64_t maxhits, enum BiomeID biome, bool json, Filter filter) {
     Generator genOverworld[nthreads];
     Generator genNether[nthreads];
     pthread_t threads[nthreads];
@@ -63,7 +63,7 @@ void seed_search_threaded(int nthreads, int64_t startSeed, int64_t stopSeed, int
     for (int t = 0; t < nthreads; t++) {
         setupGenerator(&genOverworld[t], MC, 0);
         setupGenerator(&genNether[t], MC, 0);
-        params[t] = (CheckSeedsParams){&nextBatch, BATCH_SIZE, stopSeed, maxhits,&genOverworld[t], &genNether[t], filter, &stop, &hits, biome, &seedMutex};
+        params[t] = (CheckSeedsParams){&nextBatch, BATCH_SIZE, stopSeed, maxhits,&genOverworld[t], &genNether[t], filter, &stop, &hits, biome, json, &seedMutex};
         pthread_create(&threads[t], NULL, checkSeeds, &params[t]);
     }
     // threads only return once stop is set; joining keeps the locals above alive until they're done

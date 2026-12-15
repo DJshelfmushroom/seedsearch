@@ -70,6 +70,7 @@ On Windows, build in an MSYS2 UCRT64 shell with `make CC=gcc`.
 | `-e`, `--end seed` | Last seed to check (this seed is included). Without it, seedsearch runs until you press Ctrl-C. |
 | `-b`, `--biome name` | Only accept seeds whose spawn point is in this biome. See [Start biome](#start-biome). |
 | `-h`, `--help` | Show the help text. |
+| `-j`, `--json` | Output as JSON |
 | `-l`, `--list` | List all compatible structures. |
 
 
